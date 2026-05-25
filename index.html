@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reto de Estilos CSS</title>
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+    rel="stylesheet"
+  >
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container">
+      <a class="navbar-brand" href="#">UniNorte Project</a>
+      <div class="navbar-nav">
+        <a class="nav-link active" href="#seccion-tarjeta">Perfil</a>
+        <a class="nav-link" href="#seccion-tabla">Listado de Clientes</a>
+      </div>
+    </div>
+  </nav>
+
+  <section id="seccion-tarjeta">
+    <div class="tarjeta-perfil">
+      <div class="cabecera-imagen"></div>
+      <div class="contenido-tarjeta">
+        <div class="avatar-wrapper">
+          <img
+            src="https://picsum.photos/seed/perfil/80/80"
+            alt="Foto de perfil"
+            class="avatar"
+          >
+        </div>
+        <h1>Desarrollador Frontend</h1>
+        <p class="descripcion">
+          Este es un texto extenso creado intencionalmente para probar
+          cómo manejas el desbordamiento de contenido en CSS. Si la
+          caja es muy pequeña, el texto no cabrá cómodamente y tendrás
+          que aplicar propiedades especiales para que el usuario pueda
+          leerlo sin arruinar el diseño visual de la tarjeta.
+        </p>
+        <ul class="habilidades">
+          <li>HTML5</li>
+          <li>CSS3</li>
+          <li>Flexbox</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Divisor entre secciones -->
+  <div class="seccion-divisor">
+    <span>Listado de Clientes</span>
+  </div>
+
+  <section id="seccion-tabla">
+    <div class="tabla-wrapper">
+      <div class="container" style="padding: 2rem 0;">
+        <h2 class="titulo-seccion">Gestión de Clientes</h2>
+        <div class="table-responsive">
+        <table class="table-clientes">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Nombre del Cliente</th>
+              <th>Correo Electrónico</th>
+              <th>Plan Elegido</th>
+              <th>Estado</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>001</td>
+              <td>Ana García</td>
+              <td>ana.garcia@correo.com</td>
+              <td><span class="plan-badge plan-pro">Pro</span></td>
+              <td><span class="badge bg-success">Activo</span></td>
+            </tr>
+            <tr>
+              <td>002</td>
+              <td>Carlos Mendoza</td>
+              <td>c.mendoza@correo.com</td>
+              <td><span class="plan-badge plan-starter">Starter</span></td>
+              <td><span class="badge bg-danger">Inactivo</span></td>
+            </tr>
+            <tr>
+              <td>003</td>
+              <td>Luisa Fernández</td>
+              <td>luisa.f@correo.com</td>
+              <td><span class="plan-badge plan-business">Business</span></td>
+              <td><span class="badge bg-warning text-dark">Pendiente</span></td>
+            </tr>
+            <tr>
+              <td>004</td>
+              <td>Jorge Ramírez</td>
+              <td>j.ramirez@correo.com</td>
+              <td><span class="plan-badge plan-enterprise">Enterprise</span></td>
+              <td><span class="badge bg-info text-dark">En revisión</span></td>
+            </tr>
+            <tr>
+              <td>005</td>
+              <td>María Torres</td>
+              <td>m.torres@correo.com</td>
+              <td><span class="plan-badge plan-proplus">Pro Plus</span></td>
+              <td><span class="badge bg-secondary">Suspendido</span></td>
+            </tr>
+          </tbody>
+        </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p>&copy; 2026 UniNorte Project &mdash; Taller CSS + Bootstrap 5</p>
+  </footer>
+
+</body>
+</html>

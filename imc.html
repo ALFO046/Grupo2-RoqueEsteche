@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculadora de IMC</title>
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+    rel="stylesheet"
+  >
+  <style>
+    /* ── Reset y base ── */
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: Arial, Verdana, sans-serif;
+      background: linear-gradient(135deg, #1a2035 0%, #2d3748 100%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── Navbar ── */
+    .navbar { width: 100%; }
+
+    /* ── Sección principal ── */
+    .hero {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 3rem 1rem;
+    }
+
+    /* ── Tarjeta calculadora ── */
+    .card-imc {
+      background: #ffffff;
+      border-radius: 20px;
+      box-shadow: 0 24px 60px -15px rgba(0, 0, 0, 0.55);
+      width: 100%;
+      max-width: 460px;
+      overflow: hidden;
+    }
+
+    .card-imc .card-header {
+      background: linear-gradient(90deg, #0d6efd, #6f42c1);
+      color: #ffffff;
+      text-align: center;
+      padding: 1.6rem 1rem;
+    }
+
+    .card-imc .card-header h2 {
+      margin: 0;
+      font-size: 1.6rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+    }
+
+    .card-imc .card-header p {
+      margin: 0.4rem 0 0;
+      font-size: 0.88rem;
+      opacity: 0.85;
+    }
+
+    .card-imc .card-body {
+      padding: 2rem 2rem 1.5rem;
+    }
+
+    /* ── Inputs ── */
+    .form-label {
+      font-weight: 600;
+      color: #2d3748;
+      font-size: 0.9rem;
+    }
+
+    .form-control {
+      border-radius: 10px;
+      border: 1.5px solid #cbd5e0;
+      padding: 0.65rem 0.9rem;
+      font-size: 0.95rem;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .form-control:focus {
+      border-color: #0d6efd;
+      box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.18);
+      outline: none;
+    }
+
+    /* ── Input con unidad ── */
+    .input-group-text {
+      border-radius: 0 10px 10px 0;
+      background-color: #e9ecef;
+      color: #4a5568;
+      font-weight: 600;
+      font-size: 0.85rem;
+      border: 1.5px solid #cbd5e0;
+      border-left: none;
+    }
+
+    .input-group .form-control { border-radius: 10px 0 0 10px; }
+
+    /* ── Botón calcular ── */
+    .btn-calcular {
+      width: 100%;
+      padding: 0.8rem;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(90deg, #0d6efd, #6f42c1);
+      color: #ffffff;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      transition: filter 0.2s ease, transform 0.15s ease;
+      margin-top: 0.5rem;
+    }
+
+    .btn-calcular:hover {
+      filter: brightness(1.12);
+      transform: translateY(-2px);
+    }
+
+    .btn-calcular:active { transform: translateY(0); }
+
+    /* ── Tabla de referencia ── */
+    .tabla-ref {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      border-radius: 12px;
+      overflow: hidden;
+      font-size: 0.82rem;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+      margin-top: 1.4rem;
+    }
+
+    .tabla-ref thead tr {
+      background: linear-gradient(90deg, #0d6efd, #6f42c1);
+      color: #fff;
+    }
+
+    .tabla-ref thead th {
+      padding: 10px 14px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .tabla-ref tbody tr:nth-child(odd)  { background-color: #f7f9fc; }
+    .tabla-ref tbody tr:nth-child(even) { background-color: #ffffff; }
+
+    .tabla-ref tbody td {
+      padding: 9px 14px;
+      border-bottom: 1px solid #e2e8f0;
+      color: #2d3748;
+    }
+
+    .tabla-ref tbody tr:last-child td { border-bottom: none; }
+
+    /* ── Dot de color en la tabla ── */
+    .dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 6px;
+    }
+
+    /* ── Overlay del modal ── */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .modal-overlay.activo {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    /* ── Caja del modal ── */
+    .modal-caja {
+      background: #ffffff;
+      border-radius: 20px;
+      width: 100%;
+      max-width: 400px;
+      margin: 1rem;
+      box-shadow: 0 30px 70px -15px rgba(0, 0, 0, 0.55);
+      transform: scale(0.85) translateY(20px);
+      transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+      overflow: hidden;
+    }
+
+    .modal-overlay.activo .modal-caja {
+      transform: scale(1) translateY(0);
+    }
+
+    /* ── Cabecera del modal (color dinámico) ── */
+    .modal-cabecera {
+      padding: 1.5rem 1.5rem 1rem;
+      text-align: center;
+    }
+
+    .modal-icono {
+      font-size: 3.2rem;
+      line-height: 1;
+      margin-bottom: 0.5rem;
+    }
+
+    .modal-titulo {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    /* ── Resultado numérico ── */
+    .modal-imc-valor {
+      font-size: 3.5rem;
+      font-weight: 900;
+      text-align: center;
+      line-height: 1;
+      padding: 0.4rem 0;
+    }
+
+    /* ── Detalle del modal ── */
+    .modal-detalle {
+      padding: 0 1.5rem 1rem;
+      font-size: 0.88rem;
+      color: #4a5568;
+      text-align: center;
+      line-height: 1.5;
+    }
+
+    /* ── Barra de progreso ── */
+    .barra-contenedor {
+      margin: 0 1.5rem 1.2rem;
+    }
+
+    .barra-fondo {
+      height: 12px;
+      border-radius: 999px;
+      background: linear-gradient(90deg,
+        #3b82f6 0%,
+        #22c55e 30%,
+        #f59e0b 60%,
+        #ef4444 80%,
+        #7f1d1d 100%
+      );
+      position: relative;
+    }
+
+    .barra-cursor {
+      position: absolute;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 18px;
+      height: 18px;
+      background: #ffffff;
+      border: 3px solid #1f2933;
+      border-radius: 50%;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+      transition: left 0.5s ease;
+    }
+
+    /* ── Botón cerrar modal ── */
+    .btn-cerrar {
+      display: block;
+      width: calc(100% - 3rem);
+      margin: 0 1.5rem 1.5rem;
+      padding: 0.7rem;
+      border: none;
+      border-radius: 12px;
+      color: #ffffff;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: filter 0.2s ease, transform 0.15s ease;
+    }
+
+    .btn-cerrar:hover {
+      filter: brightness(1.12);
+      transform: translateY(-1px);
+    }
+
+    /* ── Alerta de error ── */
+    .alerta-error {
+      position: fixed;
+      bottom: 1.5rem;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: #ef4444;
+      color: #fff;
+      padding: 0.75rem 1.4rem;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+      white-space: nowrap;
+      transition: transform 0.3s ease, opacity 0.3s ease;
+      opacity: 0;
+      z-index: 2000;
+    }
+
+    .alerta-error.visible {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    /* ── Footer ── */
+    footer {
+      background-color: #212529;
+      color: #adb5bd;
+      text-align: center;
+      padding: 1rem;
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container">
+      <a class="navbar-brand" href="#">UniNorte Project</a>
+      <div class="navbar-nav">
+        <a class="nav-link" href="index.html">Perfil</a>
+        <a class="nav-link active" href="#">Calculadora IMC</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Sección principal -->
+  <main class="hero">
+    <div class="card-imc">
+
+      <!-- Encabezado -->
+      <div class="card-header">
+        <h2>Calculadora de IMC</h2>
+        <p>Índice de Masa Corporal — ingresa tus datos para conocer tu resultado</p>
+      </div>
+
+      <div class="card-body">
+        <!-- Formulario -->
+        <div class="mb-3">
+          <label for="peso" class="form-label">Peso</label>
+          <div class="input-group">
+            <input
+              type="number"
+              id="peso"
+              class="form-control"
+              placeholder="Ej: 70"
+              min="1"
+              max="500"
+              step="0.1"
+            >
+            <span class="input-group-text">kg</span>
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label for="altura" class="form-label">Altura</label>
+          <div class="input-group">
+            <input
+              type="number"
+              id="altura"
+              class="form-control"
+              placeholder="Ej: 170"
+              min="1"
+              max="300"
+              step="1"
+            >
+            <span class="input-group-text">cm</span>
+          </div>
+        </div>
+
+        <button class="btn-calcular" onclick="calcularIMC()">Calcular IMC</button>
+
+        <!-- Tabla de referencia -->
+        <table class="tabla-ref">
+          <thead>
+            <tr>
+              <th>Categoría</th>
+              <th>IMC</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="dot" style="background:#3b82f6"></span>Bajo peso</td>
+              <td>&lt; 18.5</td>
+            </tr>
+            <tr>
+              <td><span class="dot" style="background:#22c55e"></span>Normal</td>
+              <td>18.5 – 24.9</td>
+            </tr>
+            <tr>
+              <td><span class="dot" style="background:#f59e0b"></span>Sobrepeso</td>
+              <td>25.0 – 29.9</td>
+            </tr>
+            <tr>
+              <td><span class="dot" style="background:#ef4444"></span>Obesidad I</td>
+              <td>30.0 – 34.9</td>
+            </tr>
+            <tr>
+              <td><span class="dot" style="background:#b91c1c"></span>Obesidad II+</td>
+              <td>≥ 35.0</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <!-- ── Modal emergente de resultado ── -->
+  <div class="modal-overlay" id="modalOverlay" onclick="cerrarModalSiOverlay(event)">
+    <div class="modal-caja" id="modalCaja">
+
+      <div class="modal-cabecera" id="modalCabecera">
+        <div class="modal-icono" id="modalIcono">⚖️</div>
+        <h3 class="modal-titulo" id="modalTitulo">Resultado</h3>
+      </div>
+
+      <div class="modal-imc-valor" id="modalValor">--</div>
+
+      <div class="barra-contenedor">
+        <div class="barra-fondo">
+          <div class="barra-cursor" id="barraCursor"></div>
+        </div>
+      </div>
+
+      <div class="modal-detalle" id="modalDetalle"></div>
+
+      <button class="btn-cerrar" id="btnCerrar" onclick="cerrarModal()">Cerrar</button>
+    </div>
+  </div>
+
+  <!-- ── Alerta de error ── -->
+  <div class="alerta-error" id="alertaError"></div>
+
+  <footer>
+    &copy; 2026 UniNorte Project — Calculadora IMC
+  </footer>
+
+  <script>
+    // ── Categorías de IMC ──────────────────────────────────────────
+    const CATEGORIAS = [
+      {
+        max: 18.5,
+        label: 'Bajo peso',
+        icono: '⚠️',
+        color: '#3b82f6',
+        colorTexto: '#1e40af',
+        descripcion: 'Tu peso está por debajo del rango saludable. Se recomienda consultar a un nutricionista para mejorar tu alimentación.',
+        barraPos: 10   // % sobre la barra de gradiente
+      },
+      {
+        max: 25,
+        label: 'Peso normal',
+        icono: '✅',
+        color: '#22c55e',
+        colorTexto: '#15803d',
+        descripcion: '¡Excelente! Tu peso se encuentra dentro del rango saludable. Mantén tus hábitos de alimentación y actividad física.',
+        barraPos: 38
+      },
+      {
+        max: 30,
+        label: 'Sobrepeso',
+        icono: '⚠️',
+        color: '#f59e0b',
+        colorTexto: '#b45309',
+        descripcion: 'Tu peso supera el rango saludable. Se recomienda mejorar la dieta y aumentar la actividad física gradualmente.',
+        barraPos: 62
+      },
+      {
+        max: 35,
+        label: 'Obesidad Grado I',
+        icono: '🔴',
+        color: '#ef4444',
+        colorTexto: '#b91c1c',
+        descripcion: 'Tu peso representa un riesgo moderado para la salud. Consulta a un médico para recibir orientación personalizada.',
+        barraPos: 78
+      },
+      {
+        max: Infinity,
+        label: 'Obesidad Grado II o superior',
+        icono: '🚨',
+        color: '#7f1d1d',
+        colorTexto: '#7f1d1d',
+        descripcion: 'Tu peso representa un riesgo alto para la salud. Es importante que consultes a un médico lo antes posible.',
+        barraPos: 93
+      }
+    ];
+
+    // ── Muestra alerta de error flotante ──────────────────────────
+    function mostrarError(mensaje) {
+      const el = document.getElementById('alertaError');
+      el.textContent = mensaje;
+      el.classList.add('visible');
+      setTimeout(() => el.classList.remove('visible'), 3000);
+    }
+
+    // ── Cálculo principal ─────────────────────────────────────────
+    function calcularIMC() {
+      const pesoVal   = parseFloat(document.getElementById('peso').value);
+      const alturaVal = parseFloat(document.getElementById('altura').value);
+
+      // Validaciones
+      if (isNaN(pesoVal) || isNaN(alturaVal)) {
+        mostrarError('Por favor, completa ambos campos.');
+        return;
+      }
+      if (pesoVal <= 0 || alturaVal <= 0) {
+        mostrarError('Los valores deben ser mayores que cero.');
+        return;
+      }
+      if (pesoVal > 500) {
+        mostrarError('El peso ingresado parece inválido (máx. 500 kg).');
+        return;
+      }
+      if (alturaVal < 50 || alturaVal > 300) {
+        mostrarError('La altura debe estar entre 50 y 300 cm.');
+        return;
+      }
+
+      // Fórmula IMC: peso(kg) / altura(m)²
+      const alturaM = alturaVal / 100;
+      const imc = pesoVal / (alturaM * alturaM);
+
+      // Determinar categoría
+      const cat = CATEGORIAS.find(c => imc < c.max);
+
+      // Rellenar el modal
+      document.getElementById('modalValor').textContent   = imc.toFixed(1);
+      document.getElementById('modalValor').style.color   = cat.color;
+      document.getElementById('modalIcono').textContent   = cat.icono;
+      document.getElementById('modalTitulo').textContent  = cat.label;
+      document.getElementById('modalTitulo').style.color  = cat.colorTexto;
+      document.getElementById('modalCabecera').style.background = cat.color + '18'; // tinte suave
+      document.getElementById('modalDetalle').innerHTML   =
+        `<strong>Peso:</strong> ${pesoVal} kg &nbsp;|&nbsp; <strong>Altura:</strong> ${alturaVal} cm<br><br>` +
+        cat.descripcion;
+      document.getElementById('btnCerrar').style.background = cat.color;
+
+      // Posicionar cursor en barra
+      document.getElementById('barraCursor').style.left = cat.barraPos + '%';
+
+      // Mostrar modal
+      document.getElementById('modalOverlay').classList.add('activo');
+    }
+
+    // ── Cerrar modal ──────────────────────────────────────────────
+    function cerrarModal() {
+      document.getElementById('modalOverlay').classList.remove('activo');
+    }
+
+    // Cierra si el clic fue en el overlay (fuera de la caja)
+    function cerrarModalSiOverlay(event) {
+      if (event.target === document.getElementById('modalOverlay')) {
+        cerrarModal();
+      }
+    }
+
+    // Cierra con tecla Escape
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') cerrarModal();
+    });
+  </script>
+
+</body>
+</html>
