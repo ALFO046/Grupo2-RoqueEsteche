@@ -13,3 +13,4 @@ age> 18 ? alert 8("Ok, puedes continuar"):
 
 #Nombres de integrantes
 Roque Esteche
+Alfonso Martinez Portillo
